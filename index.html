@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>경매 수익률 계산기</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    padding: 30px;
+    font-size: 20px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+  }
+  .box {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+  }
+  label {
+    display: block;
+    margin-top: 16px;
+    font-weight: bold;
+  }
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    font-size: 20px;
+  }
+  button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    font-size: 22px;
+    font-weight: bold;
+  }
+  .result {
+    margin-top: 25px;
+    background: #eaeaea;
+    padding: 20px;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>경매 임대 수익률 계산</h1>
+
+<div class="box">
+
+  <label>예상 입찰가 (원)</label>
+  <input type="number" id="bid">
+
+  <label>보증금 합계 (원)</label>
+  <input type="number" id="deposit">
+
+  <label>월세 합계 (원)</label>
+  <input type="number" id="monthlyRent">
+
+  <label>대출 이율 (%)</label>
+  <input type="number" id="rate" step="0.01">
+
+  <label>자기자본금 (원)</label>
+  <input type="number" id="equity">
+
+  <label>취등록세 (원)</label>
+  <input type="number" id="tax">
+
+  <button onclick="calc()">수익 분석</button>
+
+  <div class="result" id="result"></div>
+
+</div>
+
+<script>
+function calc() {
+  const bid = Number(bidInput.value);
+  const deposit = Number(depositInput.value);
+  const monthlyRent = Number(monthlyRentInput.value);
+  const rate = Number(rateInput.value) / 100;
+  const equity = Number(equityInput.value);
+  const tax = Number(taxInput.value);
+
+  const loan = bid - equity;
+  const interestTarget = loan - deposit;
+
+  const monthlyInterest = interestTarget * rate / 12;
+  const annualInterest = monthlyInterest * 12;
+
+  const annualRent = monthlyRent * 12;
+  const netProfit = annualRent - annualInterest;
+  const roe = (netProfit / equity) * 100;
+
+  document.getElementById("result").innerHTML = `
+    <b>월간 임대수익:</b> ${monthlyRent.toLocaleString()} 원<br>
+    <b>연간 임대수익:</b> ${annualRent.toLocaleString()} 원<br><br>
+
+    <b>월간 대출이자:</b> ${monthlyInterest.toLocaleString()} 원<br>
+    <b>연간 대출이자:</b> ${annualInterest.toLocaleString()} 원<br><br>
+
+    <b>취등록세:</b> ${tax.toLocaleString()} 원<br><br>
+
+    <b>연 순수익:</b> ${(netProfit - tax).toLocaleString()} 원<br>
+    <b>자기자본 수익률:</b> ${((netProfit - tax) / equity * 100).toFixed(2)} %
+  `;
+}
+
+const bidInput = document.getElementById("bid");
+const depositInput = document.getElementById("deposit");
+const monthlyRentInput = document.getElementById("monthlyRent");
+const rateInput = document.getElementById("rate");
+const equityInput = document.getElementById("equity");
+const taxInput = document.getElementById("tax");
+</script>
+
+</body>
+</html>
